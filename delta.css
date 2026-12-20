@@ -12,6 +12,9 @@ body{font-family:var(--display);font-weight:440}
 .brand-mark svg{width:34px;height:34px;stroke-width:3.6;stroke-linecap:butt}
 .icon-button,.language-picker{border-color:transparent;background:transparent}
 .site-nav a[aria-current]{text-underline-offset:8px;text-decoration-color:var(--accent)}
+@media(750px < width <= 770px){
+ .site-nav a{padding-inline:8px}
+}
 .home-hero{grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr);gap:5%;padding-block:48px 84px}
 .hero-copy h1{font-size:clamp(3.2rem,6.8vw,6.2rem);letter-spacing:-.066em;font-weight:660;line-height:.98;max-width:none}
 .hero-copy em{display:block;color:var(--accent);font:italic 1em/.99 Georgia,serif;letter-spacing:-.045em;word-spacing:.03em}
