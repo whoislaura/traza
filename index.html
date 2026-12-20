@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f8f9">
+  <meta name="description" content="Traza, visualizador interactivo de algoritmos y estructuras de datos.">
+  <title>Traza · Algoritmos paso a paso</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%230d5966'/%3E%3Cpath d='M11 29v-7m9 7V16m9 13V10' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="./assets/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" id="skip">Saltar al contenido</a>
+  <header class="site-header" id="header"></header>
+  <main id="main" tabindex="-1">
+    <article class="site-width site-content reading">
+      <div class="page-heading">
+        <h1>Traza</h1>
+        <p>Aprende algoritmos paso a paso. Si no aparece el visualizador, comprueba que JavaScript esté habilitado y recarga la página.</p>
+      </div>
+      <div class="reading-body">
+        <section>
+          <h2>Un ejemplo de Bubble Sort</h2>
+          <p>Compara 64 con 32. Como 64 es mayor, intercambia los valores: 32 queda antes que 64. Repite con los siguientes pares para llevar el mayor al final de la pasada.</p>
+        </section>
+        <section lang="en">
+          <h2>Try an example of Bubble Sort</h2>
+          <p>Compare 64 and 32. Since 64 is larger, swap the two values: 32 now comes before 64. Repeat with the next pairs to move the largest value to the end of the pass.</p>
+          <p>To open the interactive visualizer, enable JavaScript and reload the page.</p>
+        </section>
+      </div>
+    </article>
+  </main>
+  <footer class="site-footer" id="footer"></footer>
+  <p id="announcer" class="sr-only" role="status" aria-atomic="true"></p>
+</body>
+</html>
