@@ -61,6 +61,7 @@ body{font-family:var(--display);font-weight:440}
 .catalog-card strong{font-size:1.16rem;letter-spacing:-.025em;line-height:1.24}
 .catalog-card .description{color:var(--secondary);line-height:1.42}
 .catalog-card .level{color:var(--accent);font-size:.9rem}
+:root:not([data-theme=dark]) .catalog-card:hover .level{color:#00786a}
 .catalog-card svg{width:20px;height:20px;justify-self:end}
 .catalog-card .formula{color:var(--muted);white-space:normal;overflow-wrap:anywhere}
 @media(max-width:1020px){
