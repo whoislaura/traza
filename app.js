@@ -11,7 +11,7 @@ const skip = document.querySelector('#skip');
 const announcer = document.querySelector('#announcer');
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 const icons = {
-  brand: 'M5 19v-5m7 5V9m7 10V5',
+  brand: 'M4 19l2-5m4 5 4-10m2 10 6-15',
   arrow: 'M4 12h15m-6-6 6 6-6 6',
   back: 'M20 12H5m6 6-6-6 6-6',
   search: 'm21 21-4.8-4.8M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z',
@@ -131,12 +131,26 @@ function levelTitle(level) {
 function badge(item) {
   return item.time.length > 1 ? item.time[1].replace('*', '') : item.time[0];
 }
-function catalogCard(item) {
-  return '<a class="catalog-card" data-group="' + item.group + '" href="' + lessonLink(item) + '">'
-    + '<div class="card-meta"><h3>' + h(pick(item.title)) + '</h3><span class="formula">' + h(badge(item)) + '</span></div>'
-    + '<p class="card-description">' + h(pick(item.description)) + '</p>'
-    + '<p class="card-foot">' + h(groupTitle(item.group)) + ' <span aria-hidden="true">·</span> ' + h(levelTitle(item.level))
-    + '</p></a>';
+const symbols = {
+  sort: 'M3 20V11m6 9V4m6 16V8m6 12V2',
+  search: icons.search,
+  graph: 'M4 6l16 2-9 12zM2 4h4v4H2zM18 6h4v4h-4zM9 18h4v4H9z',
+  structures: 'M2 6h20v12H2zM9 6v12m6-12v12',
+  trees: 'M10 3h4v4h-4zM3 17h4v4H3zM17 17h4v4h-4zM12 7v5M5 17v-5h14v5',
+  other: 'M3 10l6-7 11 3 1 10-8 5-9-3z',
+};
+function catalogRows(items) {
+  return groups.map(([group]) => {
+    const rows = items.filter(item => item.group === group);
+    if (!rows.length) return '';
+    const symbol = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="' + symbols[group] + '"/></svg>';
+    return '<section class="family"><h3>' + symbol + h(groupTitle(group)) + '</h3>'
+      + rows.map(item => '<a class="catalog-card" href="' + lessonLink(item) + '">'
+        + '<strong>' + h(pick(item.title)) + '</strong><span class="formula">' + h(badge(item)) + '</span>'
+        + '<span class="description">' + h(pick(item.description)) + '</span>'
+        + '<span class="level">' + h(levelTitle(item.level)) + '</span>' + icon('arrow') + '</a>').join('')
+      + '</section>';
+  }).join('');
 }
 function comparisonSection() {
   return '<section class="comparison-section" aria-labelledby="compare-heading"><h2 id="compare-heading">'
@@ -161,14 +175,22 @@ function catalogSection() {
 function matchable(value) {
   return value.normalize('NFD').replace(/\p{Mark}/gu, '').toLowerCase();
 }
+const aliases = {
+  'bubble-sort': 'ordenamiento de burbuja',
+  'quick-sort': 'ordenamiento rápido',
+  'merge-sort': 'ordenamiento por mezcla fusión',
+  'heap-sort': 'ordenamiento por montículo',
+  bfs: 'búsqueda en amplitud búsqueda en anchura',
+  dfs: 'búsqueda en profundidad',
+};
 function updateCatalog() {
   const query = matchable(filter.search.trim());
   const visible = catalog.filter(item => (filter.group === 'all' || item.group === filter.group)
     && !(filter.group === 'graph' && filter.mst && !mstIds.has(item.id))
-    && (!query || matchable([...item.title, ...item.time, item.space, groupTitle(item.group), levelTitle(item.level)].join(' ')).includes(query)));
+    && (!query || matchable([aliases[item.id], ...item.title, ...item.time, item.space, groupTitle(item.group), levelTitle(item.level)].join(' ')).includes(query)));
   document.querySelector('#catalog-count').textContent = t('counts', visible.length);
   document.querySelector('#catalog-grid').innerHTML = visible.length
-    ? visible.map(catalogCard).join('')
+    ? catalogRows(visible)
     : '<div class="empty-results"><p>' + h(t('noResults')) + '</p><button class="button secondary" type="button" id="clear">'
       + h(t('clear')) + '</button></div>';
   document.querySelector('#clear')?.addEventListener('click', () => {
@@ -204,25 +226,44 @@ function bindCatalog() {
 function renderHome(isCatalog) {
   const hero = isCatalog ? '<div class="page-heading"><h1>' + h(t('catalog')) + '</h1></div>'
     : '<section class="home-hero" aria-labelledby="hero-title"><div class="hero-copy"><h1 id="hero-title">'
-    + h(t('heroTitle')) + '</h1><p>' + h(t('heroText')) + '</p><a class="button primary hero-cta" href="#/catalog">'
+    + (lang === 'es' ? 'Algoritmos <em>paso a paso.</em>' : 'Algorithms <em>step by step.</em>')
+    + '</h1><p>' + h(t('heroText')) + '</p><a class="button primary hero-cta" href="#/catalog">'
     + h(t('heroAction')) + icon('arrow') + '</a></div><div class="hero-demo">'
-    + '<div class="demo-header"><h2>Bubble Sort</h2><span class="mini-label">' + h(t('preview')) + '</span></div>'
-    + '<div class="preview-plot" id="preview-plot"></div><div class="demo-controls">'
-    + '<div class="preview-feedback"><p class="preview-event" id="preview-event"></p><p class="preview-step" id="preview-step"></p></div>'
-    + '<button id="preview-advance" class="button secondary" type="button">' + icon('step') + h(t('step'))
-    + '</button></div></div></section>';
+    + '<div class="demo-header"><h2><a href="#/learn/bubble-sort">Bubble Sort' + icon('arrow') + '</a></h2>'
+    + '<span class="preview-step" id="preview-step"></span></div>'
+    + '<div class="preview-plot" id="preview-plot"></div>'
+    + '<div class="demo-controls"><p class="preview-event" id="preview-event"></p>'
+    + '<div class="demo-keys"><button id="preview-prev" class="button" aria-label="' + h(t('prev')) + '">' + icon('prev') + '</button>'
+    + '<button id="preview-advance" class="button">' + h(t('step')) + icon('step') + '</button></div></div></div></section>';
   main.innerHTML = '<div class="site-width site-content">' + hero + catalogSection() + comparisonSection() + '</div>';
   bindCatalog();
   if (!isCatalog) {
     function update() {
       const frame = previewRun.frames[previewPosition];
-      paintPlot(document.querySelector('#preview-plot'), frame, t);
+      const plot = document.querySelector('#preview-plot');
+      paintPlot(plot, frame, t);
+      plot.classList.toggle("ready", !previewPosition);
+      if (!previewPosition) {
+        for (const bar of [...plot.querySelectorAll('.bar-column')].slice(0, 2)) bar.dataset.state = 'compare';
+      }
+      document.querySelector('#preview-prev').disabled = !previewPosition;
+      document.querySelector('#preview-advance').innerHTML = previewPosition === previewRun.frames.length - 1
+        ? h(t('reset')) + icon('reset') : h(t('step')) + icon('step');
       const message = previewPosition ? t(...frame.event)
         : t('previewReady', frame.data.items[0].value, frame.data.items[1].value);
-      document.querySelector('#preview-event').textContent = message;
+      const feedback = document.querySelector('#preview-event');
+      feedback.textContent = previewPosition === 1
+        ? (lang === 'es' ? '64 > 32. Hay que intercambiarlos.' : '64 > 32. Swap the pair.') : message;
+      if (previewPosition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        feedback.animate([{transform:'translateY(4px)',opacity:.5},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'});
+      }
       document.querySelector('#preview-step').textContent = t('steps', previewPosition, previewRun.frames.length - 1);
-      return message;
+      return feedback.textContent;
     }
+    document.querySelector('#preview-prev').addEventListener('click', () => {
+      previewPosition = Math.max(0, previewPosition - 1);
+      announce(update());
+    });
     document.querySelector('#preview-advance').addEventListener('click', () => {
       previewPosition = (previewPosition + 1) % previewRun.frames.length;
       announce(update());
@@ -271,7 +312,7 @@ function transport() {
       + icon(name) + (text ? '<span>' + h(t(id)) + '</span>' : '') + '</button>';
   }
   return '<section class="transport" aria-label="' + h(t('progress')) + '"><div class="timeline">'
-    + '<progress id="progress" value="0" max="1" aria-label="' + h(t('progress')) + '"></progress><span id="step-count"></span></div>'
+    + '<input type="range" min="0" id="progress" value="0" max="1" aria-label="' + h(t('progress')) + '"><span id="step-count"></span></div>'
     + '<div class="playback">' + control('play', 'play', true, 'primary') + control('prev', 'prev', false) + control('step', 'step', true)
     + control('reset', 'reset', false) + '<label for="speed" class="speed-control"><span>' + h(t('speed'))
     + '</span><select id="speed" name="speed">'
@@ -305,8 +346,8 @@ function renderLesson() {
       ? '<button class="button secondary" id="shuffle" type="button">' + icon('shuffle') + h(t('shuffle')) + '</button>'
       : '<span class="formula">' + h(badge(item)) + '</span>')
     + '</div><div id="plot-' + index + '" class="lesson-plot"></div></section>';
-  main.innerHTML = '<div class="site-width site-content lesson-content' + extended + '"><a class="back-link" href="#/catalog">'
-    + icon('back') + h(t('catalog')) + '</a><div class="page-heading lesson-heading"><div><h1>' + h(pick(descriptor.title))
+  main.innerHTML = '<div class="site-width site-content lesson-content' + extended + '"><a class="back-link" href="#/' + (isComparison ? 'comparisons' : 'catalog') + '">'
+    + icon('back') + h(t(isComparison ? 'comparisons' : 'catalog')) + '</a><div class="page-heading lesson-heading"><div><h1>' + h(pick(descriptor.title))
     + '</h1><p>' + h(pick(descriptor.description)) + '</p></div><span class="group-label">' + h(group)
     + '</span></div><div class="lesson-workspace"><div class="lesson-stage panel"><div class="plot-layout">'
     + items.map(plot).join('') + '</div>' + transport() + '</div>'
@@ -332,6 +373,11 @@ function paint() {
     const visual = document.querySelector('#plot-' + index);
     visual.style.setProperty('--travel', Math.min(325, 650 / speed) + 'ms');
     paintPlot(visual, frame, t);
+    if (session.items.length > 1 && frame.kind === 'graph') {
+      const rail = document.querySelector('#code-' + index).parentElement;
+      rail.querySelector('.plot-notes')?.remove();
+      rail.append(visual.querySelector('.plot-notes'));
+    }
     const event = document.querySelector('#event-' + index);
     event.dataset.tone = frame.tone;
     event.textContent = t(...frame.event);
@@ -423,6 +469,10 @@ function replaceInputs(raw) {
   paint();
 }
 function bindLesson() {
+  document.querySelector('#progress').addEventListener('input', event => {
+    stop();
+    tick(Number(event.target.value) - position, true);
+  });
   const editor = document.querySelector('#editor');
   const activeSession = session;
   editor.addEventListener('toggle', () => { activeSession.editorOpen = editor.open; });
@@ -533,7 +583,9 @@ function renderAbout() {
       '<section><h2>' + h(t(key)) + '</h2><p>' + h(t(key + 'Text')) + '</p></section>').join('')
     + '<a class="button primary" href="#/catalog">' + h(t('heroAction')) + icon('arrow') + '</a></div></article>';
 }
+let observer;
 function render(navigating) {
+  observer?.disconnect();
   const next = route();
   if (next.key !== currentRoute?.key) {
     stop();
@@ -568,6 +620,15 @@ function render(navigating) {
     default:
       main.innerHTML = '<div class="site-width site-content page-heading"><h1>' + h(t('missing'))
         + '</h1><a class="button primary" href="#/catalog">' + h(t('backCatalog')) + '</a></div>';
+  }
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) entry.target.classList.add('entered');
+        else entry.target.classList.remove('entered');
+      }
+    });
+    main.querySelectorAll('.catalog-grid, .comparison-section, .lesson-workspace').forEach(el => observer.observe(el));
   }
   document.title = (main.querySelector('h1')?.textContent ?? t('heroTitle')) + ' · Traza';
   if (navigating) {
